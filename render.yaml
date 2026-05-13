@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: legitmacy-backend
+    env: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Set this to your Vercel URL to avoid CORS issues, e.g.
+      # https://your-app.vercel.app
+      - key: CORS_ORIGIN
+        value: ""
