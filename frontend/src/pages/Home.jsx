@@ -162,7 +162,7 @@ export default function Home({ galleryItems }) {
           <h2 className="text-sm md:text-base font-bold text-brand-lime uppercase tracking-[0.3em] mb-4">Visuals</h2>
           <h3 className="text-3xl md:text-5xl font-bold text-white uppercase tracking-tighter">Lookbook Gallery</h3>
         </div>
-        <div style={{ height: '600px', position: 'relative' }} className="w-full">
+        <div className="relative w-full h-[clamp(420px,60vh,720px)]">
           <CircularGallery 
             bend={3} 
             textColor="#b6ff3b" 
