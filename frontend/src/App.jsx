@@ -2,69 +2,68 @@ import React, { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, useNavigate } from 'react-router-dom';
 import CardNav from './components/CardNav';
 import Logo from './components/Logo';
-import BorderGlow from './components/BorderGlow';
 import Home from './pages/Home';
+import Products from './pages/Products';
+import ProductDetail from './pages/ProductDetail';
+import Cart from './pages/Cart';
+import Checkout from './pages/Checkout';
+import { CartProvider, useCart } from './context/CartContext';
+import { INITIAL_PRODUCTS, INITIAL_GALLERY } from './data/catalog';
 import { AiOutlineShoppingCart, AiOutlineUser, AiOutlineMenu } from 'react-icons/ai';
 
 const ADMIN_SESSION_KEY = 'legitmacy_admin_auth';
 const EXPECTED_ADMIN_EMAIL = (import.meta.env.VITE_ADMIN_EMAIL || '').trim().toLowerCase();
 const EXPECTED_ADMIN_PASSCODE = import.meta.env.VITE_ADMIN_PASSCODE || '';
 
-const Products = ({ products }) => {
-  const navigate = useNavigate();
+const AccountPage = () => {
+  const { orders } = useCart();
 
   return (
-    <div className="min-h-screen bg-brand-dark text-white pt-20 px-4 max-w-7xl mx-auto">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
-        <div>
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">Authentic Collection</h1>
-          <p className="text-gray-400 mt-1">Curated streetwear and everyday essentials priced in UGX.</p>
-        </div>
-        <button
-          type="button"
-          onClick={() => navigate('/')}
-          className="self-start md:self-auto px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-sm font-medium transition"
-        >
-          Back to Home
-        </button>
+    <div className="min-h-screen bg-[#0C1A2B] text-white pt-10 pb-20 px-4 max-w-5xl mx-auto">
+      <div className="mb-8">
+        <span className="text-xs uppercase tracking-widest text-[#B6FF3B] font-semibold">
+          Customer Account &amp; Orders
+        </span>
+        <h1 className="text-3xl sm:text-4xl font-bold mt-1">Order History</h1>
+        <p className="text-gray-400 text-sm mt-1">
+          Orders placed in this browser session are recorded below.
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {products.map((product) => (
-          <BorderGlow
-            key={product.id}
-            className="rounded-2xl bg-[#0f1f35] border border-white/10 p-4 flex flex-col justify-between"
+      {orders.length === 0 ? (
+        <div className="rounded-2xl bg-[#0f1f35] border border-white/10 p-8 text-center space-y-4">
+          <h2 className="text-xl font-bold">No Orders Yet</h2>
+          <p className="text-gray-400 text-sm">
+            Items you check out with MTN Mobile Money, Airtel Money, or WhatsApp will appear here.
+          </p>
+          <Link
+            to="/products"
+            className="inline-block px-5 py-2.5 rounded-full bg-[#B6FF3B] text-[#0C1A2B] font-semibold text-sm"
           >
-            <div>
-              {product.image && (
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  className="w-full h-56 object-cover rounded-xl mb-4 bg-black/20"
-                />
-              )}
-              <span className="text-xs uppercase tracking-wider text-[#B6FF3B] font-semibold">
-                {product.category || 'Featured'}
-              </span>
-              <h2 className="text-xl font-bold mt-1">{product.name}</h2>
-              {product.description && (
-                <p className="text-gray-400 text-sm mt-2">{product.description}</p>
-              )}
+            Shop Collection
+          </Link>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {orders.map((order) => (
+            <div key={order.id} className="rounded-2xl bg-[#0f1f35] border border-white/10 p-6 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <div>
+                  <span className="font-bold text-white">Order #{order.id}</span>
+                  <span className="text-xs text-gray-400 ml-3">{order.paymentLabel}</span>
+                </div>
+                <span className="text-sm font-bold text-[#B6FF3B]">
+                  UGX {Number(order.total || 0).toLocaleString()}
+                </span>
+              </div>
+              <p className="text-xs text-gray-300">
+                Deliver to {order.customerName} ({order.phone}) — {order.address}, {order.city}
+              </p>
+              <div className="text-xs text-amber-300/90">Status: {order.paymentStatus}</div>
             </div>
-            <div className="mt-4 pt-4 border-t border-white/10 flex items-center justify-between">
-              <span className="text-lg font-bold text-[#B6FF3B]">
-                UGX {Number(product.price || 0).toLocaleString()}
-              </span>
-              <Link
-                to={`/products/${product.id}`}
-                className="px-3.5 py-2 rounded-lg bg-[#B6FF3B] text-[#0C1A2B] font-semibold text-sm hover:opacity-90 transition"
-              >
-                View Item
-              </Link>
-            </div>
-          </BorderGlow>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };
@@ -97,7 +96,7 @@ const AdminLogin = ({ onAuthenticated }) => {
   };
 
   return (
-    <div className="min-h-[75vh] bg-brand-dark text-white flex items-center justify-center px-4 py-16">
+    <div className="min-h-[75vh] bg-[#0C1A2B] text-white flex items-center justify-center px-4 py-16">
       <div className="w-full max-w-md rounded-2xl bg-[#0f1f35] border border-white/10 p-8 shadow-xl">
         <div className="mb-6">
           <span className="text-xs uppercase tracking-widest text-[#B6FF3B] font-semibold">
@@ -174,8 +173,10 @@ const AdminDashboard = ({ products, setProducts, galleryItems, setGalleryItems, 
       name: formData.name.trim(),
       price: Number(formData.price),
       category: formData.category.trim() || 'Apparel',
+      sizes: ['S', 'M', 'L', 'XL'],
       description: formData.description.trim(),
       image: formData.image.trim() || '/images/1.webp',
+      alt: formData.name.trim(),
     };
     setProducts((prev) => [...prev, nextProduct]);
     setFormData({ name: '', price: '', category: '', description: '', image: '' });
@@ -196,7 +197,7 @@ const AdminDashboard = ({ products, setProducts, galleryItems, setGalleryItems, 
   };
 
   return (
-    <div className="min-h-screen bg-brand-dark text-white pt-20 px-4 max-w-7xl mx-auto pb-16">
+    <div className="min-h-screen bg-[#0C1A2B] text-white pt-10 px-4 max-w-7xl mx-auto pb-16">
       <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
         <div>
           <h1 className="text-3xl font-bold">Admin Dashboard</h1>
@@ -362,145 +363,146 @@ const ProtectedAdmin = ({ products, setProducts, galleryItems, setGalleryItems }
   );
 };
 
-function App() {
-  const [products, setProducts] = useState([
-    {
-      id: '1',
-      name: 'Legitmacy Signature Hoodie',
-      price: 125000,
-      category: 'Hoodies',
-      description: 'Heavyweight cotton fleece hoodie with minimalist Legitmacy Wear branding.',
-      image: '/images/1.webp',
-    },
-    {
-      id: '2',
-      name: 'Kampala Street Oversized Tee',
-      price: 65000,
-      category: 'T-Shirts',
-      description: 'Breathable dropped-shoulder tee crafted for everyday comfort.',
-      image: '/images/2.webp',
-    },
-  ]);
-
-  const [galleryItems, setGalleryItems] = useState([
-    { id: 'g1', title: 'Look 01', image: '/images/3.webp' },
-    { id: 'g2', title: 'Look 02', image: '/images/4.webp' },
-  ]);
-
+const StoreShell = ({ products, setProducts, galleryItems, setGalleryItems }) => {
+  const { itemCount } = useCart();
+  const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navItems = [
     { label: 'Home', to: '/' },
     { label: 'Shop', to: '/products' },
-    { label: 'About', to: '/#about' },
-    { label: 'Contact', to: '/#contact' },
+    { label: 'Checkout', to: '/checkout' },
+    { label: 'Orders', to: '/account' },
   ];
 
   return (
-    <Router>
-      <div className="min-h-screen bg-[#0C1A2B] text-white flex flex-col">
-        <header className="fixed top-0 inset-x-0 z-40 bg-[#0C1A2B]/90 backdrop-blur-md border-b border-white/10">
-          <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-            <Link to="/" className="flex items-center gap-2" aria-label="Legitmacy Wear Home">
-              <Logo size="sm" />
+    <div className="min-h-screen bg-[#0C1A2B] text-white flex flex-col">
+      <header className="fixed top-0 inset-x-0 z-40 bg-[#0C1A2B]/90 backdrop-blur-md border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-2" aria-label="Legitmacy Wear Home">
+            <Logo size="sm" />
+          </Link>
+
+          <nav aria-label="Primary Navigation" className="hidden md:flex items-center gap-6 text-sm font-medium">
+            {navItems.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className="text-gray-200 hover:text-[#B6FF3B] transition"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => navigate('/cart')}
+              aria-label={`Shopping Cart with ${itemCount} items`}
+              className="relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-gray-100 hover:text-[#B6FF3B] transition text-sm font-semibold"
+            >
+              <AiOutlineShoppingCart className="w-5 h-5" />
+              <span>{itemCount}</span>
+            </button>
+            <Link
+              to="/account"
+              aria-label="Account and Orders"
+              className="p-2 rounded-lg hover:bg-white/10 text-gray-200 hover:text-[#B6FF3B] transition"
+            >
+              <AiOutlineUser className="w-5 h-5" />
             </Link>
+            <button
+              type="button"
+              aria-label="Toggle Menu"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="md:hidden p-2 rounded-lg hover:bg-white/10 text-gray-200"
+            >
+              <AiOutlineMenu className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
 
-            <nav aria-label="Primary Navigation" className="hidden md:flex items-center gap-6 text-sm font-medium">
-              {navItems.map((item) => (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  className="text-gray-200 hover:text-[#B6FF3B] transition"
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-
-            <div className="flex items-center gap-3">
+        {mobileMenuOpen && (
+          <div className="md:hidden border-t border-white/10 bg-[#0C1A2B] px-4 py-3 space-y-2">
+            {navItems.map((item) => (
               <Link
-                to="/cart"
-                aria-label="Shopping Cart"
-                className="p-2 rounded-lg hover:bg-white/10 text-gray-200 hover:text-[#B6FF3B] transition"
+                key={item.to}
+                to={item.to}
+                onClick={() => setMobileMenuOpen(false)}
+                className="block py-2 text-sm text-gray-200 hover:text-[#B6FF3B]"
               >
-                <AiOutlineShoppingCart className="w-5 h-5" />
+                {item.label}
               </Link>
-              <Link
-                to="/account"
-                aria-label="Account"
-                className="p-2 rounded-lg hover:bg-white/10 text-gray-200 hover:text-[#B6FF3B] transition"
-              >
-                <AiOutlineUser className="w-5 h-5" />
-              </Link>
-              <button
-                type="button"
-                aria-label="Toggle Menu"
-                onClick={() => setMobileMenuOpen((prev) => !prev)}
-                className="md:hidden p-2 rounded-lg hover:bg-white/10 text-gray-200"
-              >
-                <AiOutlineMenu className="w-5 h-5" />
-              </button>
+            ))}
+            <div className="pt-2">
+              <CardNav items={navItems} />
             </div>
           </div>
+        )}
+      </header>
 
-          {mobileMenuOpen && (
-            <div className="md:hidden border-t border-white/10 bg-[#0C1A2B] px-4 py-3 space-y-2">
-              {navItems.map((item) => (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block py-2 text-sm text-gray-200 hover:text-[#B6FF3B]"
-                >
-                  {item.label}
-                </Link>
-              ))}
-              <div className="pt-2">
-                <CardNav items={navItems} />
-              </div>
-            </div>
-          )}
-        </header>
+      <main className="flex-1 pt-16">
+        <Routes>
+          <Route path="/" element={<Home galleryItems={galleryItems} products={products} />} />
+          <Route path="/products" element={<Products products={products} />} />
+          <Route path="/products/:id" element={<ProductDetail products={products} />} />
+          <Route path="/cart" element={<Cart />} />
+          <Route path="/checkout" element={<Checkout />} />
+          <Route path="/account" element={<AccountPage />} />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedAdmin
+                products={products}
+                setProducts={setProducts}
+                galleryItems={galleryItems}
+                setGalleryItems={setGalleryItems}
+              />
+            }
+          />
+        </Routes>
+      </main>
 
-        <main className="flex-1 pt-16">
-          <Routes>
-            <Route path="/" element={<Home galleryItems={galleryItems} />} />
-            <Route path="/products" element={<Products products={products} />} />
-            <Route
-              path="/admin"
-              element={
-                <ProtectedAdmin
-                  products={products}
-                  setProducts={setProducts}
-                  galleryItems={galleryItems}
-                  setGalleryItems={setGalleryItems}
-                />
-              }
-            />
-          </Routes>
-        </main>
-
-        <footer className="bg-[#070d17] text-gray-400 py-12 border-t border-white/5">
-          <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="flex items-center gap-3">
-              <Logo size="sm" />
-              <span className="text-sm">Legitmacy Wear — Style with Authenticity.</span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-6 text-sm">
-              <Link to="/" className="hover:text-[#B6FF3B] transition">Home</Link>
-              <Link to="/products" className="hover:text-[#B6FF3B] transition">Shop</Link>
-              <Link to="/cart" className="hover:text-[#B6FF3B] transition">Cart</Link>
-              <Link to="/account" className="hover:text-[#B6FF3B] transition">Account</Link>
-            </div>
-
-            <p className="text-xs text-gray-500">
-              &copy; {new Date().getFullYear()} Legitmacy Wear. All rights reserved.
-            </p>
+      <footer className="bg-[#070d17] text-gray-400 py-12 border-t border-white/5">
+        <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="flex items-center gap-3">
+            <Logo size="sm" />
+            <span className="text-sm">Legitmacy Wear — Style with Authenticity.</span>
           </div>
-        </footer>
-      </div>
-    </Router>
+
+          <div className="flex flex-wrap items-center gap-6 text-sm">
+            <Link to="/" className="hover:text-[#B6FF3B] transition">Home</Link>
+            <Link to="/products" className="hover:text-[#B6FF3B] transition">Shop</Link>
+            <Link to="/cart" className="hover:text-[#B6FF3B] transition">Cart ({itemCount})</Link>
+            <Link to="/checkout" className="hover:text-[#B6FF3B] transition">Checkout</Link>
+            <Link to="/account" className="hover:text-[#B6FF3B] transition">Orders</Link>
+          </div>
+
+          <p className="text-xs text-gray-500">
+            &copy; {new Date().getFullYear()} Legitmacy Wear. All rights reserved.
+          </p>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+function App() {
+  const [products, setProducts] = useState(INITIAL_PRODUCTS);
+  const [galleryItems, setGalleryItems] = useState(INITIAL_GALLERY);
+
+  return (
+    <CartProvider>
+      <Router>
+        <StoreShell
+          products={products}
+          setProducts={setProducts}
+          galleryItems={galleryItems}
+          setGalleryItems={setGalleryItems}
+        />
+      </Router>
+    </CartProvider>
   );
 }
 
