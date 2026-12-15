@@ -7,7 +7,7 @@ import BorderGlow from '../components/BorderGlow';
 import GlareHover from '../components/GlareHover';
 import GradientBlinds from '../components/GradientBlinds';
 import { useCart } from '../context/CartContext';
-import { INITIAL_PRODUCTS } from '../data/catalog';
+import { INITIAL_PRODUCTS, BRAND_PILLARS, SUPPORT_CHANNELS } from '../data/catalog';
 
 const Home = ({ galleryItems = [], products = INITIAL_PRODUCTS }) => {
   const { addToCart } = useCart();
@@ -150,9 +150,15 @@ const Home = ({ galleryItems = [], products = INITIAL_PRODUCTS }) => {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {featuredItems.map((item) => (
-            <GlareHover key={item.id} className="rounded-2xl bg-[#0f1f35] border border-white/10 p-4 flex flex-col justify-between">
+            <GlareHover
+              key={item.id}
+              className="rounded-2xl bg-[#0f1f35] border border-white/10 p-4 flex flex-col justify-between"
+            >
               <div>
-                <Link to={`/products/${item.id}`} className="block rounded-xl overflow-hidden mb-4 bg-black/20">
+                <Link
+                  to={`/products/${item.id}`}
+                  className="block rounded-xl overflow-hidden mb-4 bg-black/20"
+                >
                   <img
                     src={item.image}
                     alt={item.alt || item.name}
@@ -163,7 +169,9 @@ const Home = ({ galleryItems = [], products = INITIAL_PRODUCTS }) => {
                   {item.category}
                 </span>
                 <Link to={`/products/${item.id}`}>
-                  <h2 className="text-xl font-bold mt-1 hover:text-[#B6FF3B] transition">{item.name}</h2>
+                  <h2 className="text-xl font-bold mt-1 hover:text-[#B6FF3B] transition">
+                    {item.name}
+                  </h2>
                 </Link>
                 <p className="text-gray-400 text-sm mt-1.5">{item.description}</p>
               </div>
@@ -193,6 +201,36 @@ const Home = ({ galleryItems = [], products = INITIAL_PRODUCTS }) => {
         </div>
       </section>
 
+      {/* About & Authenticity Standard */}
+      <section id="about" className="py-16 px-4 max-w-7xl mx-auto border-t border-white/10">
+        <div className="max-w-3xl mb-10">
+          <span className="text-xs uppercase tracking-widest text-[#B6FF3B] font-semibold">
+            About Legitmacy Wear
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-bold mt-1">
+            Built for Everyday Authenticity
+          </h2>
+          <p className="text-gray-300 text-sm sm:text-base mt-3 leading-relaxed">
+            Legitmacy Wear focuses on clean, dependable garments designed to hold their structure across daily commutes, campus routines, and evening outings—without inflated pricing or unclear terms.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {BRAND_PILLARS.map((pillar) => (
+            <div
+              key={pillar.step}
+              className="rounded-2xl bg-[#0f1f35] border border-white/10 p-6 space-y-3"
+            >
+              <span className="inline-block text-xs font-bold tracking-widest text-[#B6FF3B]">
+                PILLAR {pillar.step}
+              </span>
+              <h3 className="text-xl font-bold text-white">{pillar.title}</h3>
+              <p className="text-sm text-gray-400 leading-relaxed">{pillar.detail}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* Lookbook Gallery */}
       {galleryItems.length > 0 && (
         <section className="py-16 px-4 max-w-7xl mx-auto border-t border-white/10">
@@ -205,6 +243,38 @@ const Home = ({ galleryItems = [], products = INITIAL_PRODUCTS }) => {
           <CircularGallery items={galleryItems} />
         </section>
       )}
+
+      {/* Contact & Dispatch Info */}
+      <section id="contact" className="py-16 px-4 max-w-7xl mx-auto border-t border-white/10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div>
+            <span className="text-xs uppercase tracking-widest text-[#B6FF3B] font-semibold">
+              Support &amp; Orders
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-bold mt-1">Contact &amp; Delivery Desk</h2>
+          </div>
+          <Link
+            to="/checkout"
+            className="text-sm font-semibold text-[#B6FF3B] hover:underline"
+          >
+            Proceed to Checkout &rarr;
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {SUPPORT_CHANNELS.map((channel) => (
+            <div
+              key={channel.id}
+              className="rounded-2xl bg-[#0f1f35] border border-white/10 p-6 space-y-2.5"
+            >
+              <h3 className="text-lg font-bold text-white">{channel.title}</h3>
+              <p className="text-sm font-semibold text-[#B6FF3B]">{channel.value}</p>
+              <p className="text-xs text-gray-400">{channel.hours}</p>
+              <p className="text-sm text-gray-300 pt-1 leading-relaxed">{channel.note}</p>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 };

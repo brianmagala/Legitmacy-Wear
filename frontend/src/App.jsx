@@ -371,8 +371,9 @@ const StoreShell = ({ products, setProducts, galleryItems, setGalleryItems }) =>
   const navItems = [
     { label: 'Home', to: '/' },
     { label: 'Shop', to: '/products' },
+    { label: 'About', to: '/#about' },
+    { label: 'Contact', to: '/#contact' },
     { label: 'Checkout', to: '/checkout' },
-    { label: 'Orders', to: '/account' },
   ];
 
   return (
@@ -474,6 +475,8 @@ const StoreShell = ({ products, setProducts, galleryItems, setGalleryItems }) =>
           <div className="flex flex-wrap items-center gap-6 text-sm">
             <Link to="/" className="hover:text-[#B6FF3B] transition">Home</Link>
             <Link to="/products" className="hover:text-[#B6FF3B] transition">Shop</Link>
+            <a href="/#about" className="hover:text-[#B6FF3B] transition">About</a>
+            <a href="/#contact" className="hover:text-[#B6FF3B] transition">Contact</a>
             <Link to="/cart" className="hover:text-[#B6FF3B] transition">Cart ({itemCount})</Link>
             <Link to="/checkout" className="hover:text-[#B6FF3B] transition">Checkout</Link>
             <Link to="/account" className="hover:text-[#B6FF3B] transition">Orders</Link>
